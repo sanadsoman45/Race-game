@@ -1,0 +1,100 @@
+<canvas #canvas></canvas>
+
+@if (raceError()) {
+  <div class="race-message race-error" role="alert">
+    <span>Race could not be prepared</span>
+    <strong>{{ raceError() }}</strong>
+  </div>
+} @else if (racePhase() === 'loading') {
+  <div class="race-message" role="status" aria-live="polite">
+    <span>Preparing race...</span>
+  </div>
+} @else if (racePhase() === 'countdown') {
+  <div class="race-message" role="status" aria-live="assertive">
+    <span>Race starts in</span>
+    <strong>{{ countdown() }}</strong>
+  </div>
+} @else if (racePhase() === 'running') {
+  <section class="race-hud" aria-label="Race status">
+    <div class="lap-counter" aria-live="polite">
+      <span>Lap {{ completedLaps() + 1 }} / 3</span>
+      <span>Position {{ racePosition() }} / 4</span>
+    </div>
+    <svg
+      class="circuit-map"
+      viewBox="0 0 100 100"
+      role="img"
+      aria-label="Circuit map with racer positions"
+    >
+      <polyline [attr.points]="trackMapPath()" class="circuit-outline" />
+      <circle
+        [attr.cx]="trackStartFinishPoint().x"
+        [attr.cy]="trackStartFinishPoint().y"
+        r="4"
+        class="start-finish-marker"
+      >
+        <title>Start / finish line</title>
+      </circle>
+      @for (opponent of opponentMapPoints(); track opponent.id) {
+        <circle
+          [attr.cx]="opponent.point.x"
+          [attr.cy]="opponent.point.y"
+          r="2.6"
+          [attr.fill]="opponent.color"
+        >
+          <title>{{ opponent.name }}</title>
+        </circle>
+      }
+      <circle
+        [attr.cx]="playerMapPoint().x"
+        [attr.cy]="playerMapPoint().y"
+        r="3.5"
+        class="player-marker"
+      >
+        <title>Your car</title>
+      </circle>
+    </svg>
+    <ul class="opponent-list" aria-label="Current standings">
+      <li>
+        <span class="racer-dot player-dot"></span>
+        You
+      </li>
+      <li>
+        <span class="racer-dot start-finish-dot"></span>
+        Start / finish
+      </li>
+      @for (opponent of opponentMapPoints(); track opponent.id) {
+        <li>
+          <span class="racer-dot" [style.background-color]="opponent.color"></span>
+          {{ opponent.name }}
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (racePhase() === 'finished') {
+  <div class="race-result-backdrop">
+    <section
+      class="race-result"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="race-result-title"
+    >
+      @if (racePosition() === 1) {
+        <h1 id="race-result-title">Race won!</h1>
+        <p>You finished first after completing all 3 laps.</p>
+      } @else {
+        <h1 id="race-result-title">Race lost</h1>
+        <p>
+          @if (completedLaps() === 3) {
+            You completed all 3 laps, but finished behind the other racers.
+          } @else {
+            All opponents completed their 3 laps before you.
+          }
+        </p>
+      }
+      <p class="race-position">Position: {{ racePosition() }} / 4</p>
+    </section>
+  </div>
+}

@@ -9,7 +9,7 @@ export const routes: Routes = [
   {
     path: 'race',
     title: 'Race',
-    loadComponent: () => import('./components/race/race').then((m) => m.Race),
+    loadComponent: () => import('./components/race/race.component').then((m) => m.Race),
   },
   { path: '**', redirectTo: '' },
 ];

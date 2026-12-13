@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, Signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, signal, Signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import {
   MatDialogActions,
@@ -6,7 +6,9 @@ import {
   MatDialogContent,
   MatDialogTitle,
 } from '@angular/material/dialog';
-import { CarSelection } from '../../core/services/carselectionservice/car-selection.service';
+import { CarsService } from '../../core/services/cars/cars.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CarOption } from '../../core/models/caroption';
 
 export interface Credit {
   title: string;
@@ -24,11 +26,20 @@ export interface Credit {
   styleUrl: './credits.component.scss',
 })
 export class Credits {
-  private readonly carsSelectionService = inject(CarSelection);
+  private readonly carsSelectionService = inject(CarsService);
+
+  private readonly cars = signal<CarOption[]>([]);
+
   readonly credits: Signal<Credit[]> = computed(() =>
-    this.carsSelectionService
-      .CARS()
+    this.cars()
       .map((car) => car.credit)
       .filter((credit): credit is Credit => credit !== undefined),
   );
+
+  constructor() {
+    this.carsSelectionService
+      .getCars()
+      .pipe(takeUntilDestroyed())
+      .subscribe((cars) => this.cars.set(cars));
+  }
 }
