@@ -9,7 +9,7 @@
       <a
         class="play"
         [routerLink]="canPlay() ? '/race' : null"
-        [queryParams]="canPlay() ? { car: selected().id } : null"
+        [queryParams]="canPlay() ? { car: selected()?.id } : null"
         [class.disabled]="!canPlay()"
         [attr.aria-disabled]="!canPlay()"
         (click)="!canPlay() && $event.preventDefault()"
@@ -21,19 +21,19 @@
     <div class="showcase">
       @if (!playerService.player()) {
         <app-player-registration />
-      } @else {
-        <app-hero-scene [car]="selected()" />
+      } @else if (selected(); as car) {
+        <app-hero-scene [car]="car" />
         <div class="picker">
           <button type="button" aria-label="Previous car" (click)="step(-1)">‹</button>
           <div class="info" aria-live="polite">
-            <span class="era">{{ selected().era }}</span>
-            <strong class="name">{{ selected().name }}</strong>
+            <span class="era">{{ car.era }}</span>
+            <strong class="name">{{ car.name }}</strong>
           </div>
           <button type="button" aria-label="Next car" (click)="step(1)">›</button>
         </div>
 
         <div class="dots">
-          @for (c of cars; track c.id; let i = $index) {
+          @for (c of cars(); track c.id; let i = $index) {
             <button
               type="button"
               class="dot"
